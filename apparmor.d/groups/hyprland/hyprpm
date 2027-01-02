@@ -14,38 +14,40 @@ profile hyprpm @{exec_path} {
 
   @{exec_path} mr,
 
-  @{bin}/*                                    rix,
-  @{lib}/git-core/**                          rCx -> git,
-  @{bin}/git                                  rCx -> git,
-  @{bin}/sudo                                 rCx -> sudo,
-  @{lib}/gcc/@{multiarch}/@{version}/collect2 rix,
-  @{lib}/gcc/@{multiarch}/@{version}/cc1      rix,
-  @{lib}/gcc/@{multiarch}/@{version}/cc1plus  rix,
-
-  /var/cache/hyprpm/{,**} r,
-
-        @{run}/ r,
-        @{run}/user/ r,
-        @{run}/user/@{uid}/hyprpm/{,**} rw,
-  owner @{run}/user/@{uid}/ r,
+  @{bin}/*                                       rix,
+  @{bin}/git                                     rCx -> git,
+  @{bin}/sudo                                    rCx -> sudo,
+  @{lib}/gcc/@{multiarch}/@{version}/cc1         rix,
+  @{lib}/gcc/@{multiarch}/@{version}/cc1plus     rix,
+  @{lib}/gcc/@{multiarch}/@{version}/collect2    rix,
+  @{lib}/git-core/**                             rCx -> git,
+  owner @{run}/user/@{uid}/hyprpm/*/scripts/*.sh rix,
 
   # Required by the build tools
   @{lib}/{,**} r,
-  /usr/local/lib/{,**} r,
-  /usr/local/include/{,**} r,
-  /usr/share/pkgconfig/{,**} r,
-  /usr/share/glaze/{,**} r,
-  /usr/share/cmake/{,**} r,
   /usr/include/{,**} r,
+  /usr/local/include/{,**} r,
+  /usr/local/lib/{,**} r,
+
+  /usr/share/cmake/{,**} r,
+  /usr/share/glaze/{,**} r,
+  /usr/share/pkgconfig/{,**} r,
+
+  /var/cache/hyprpm/{,**} r,
+
   owner /tmp/*.{s,o,c,cpp,cxx,res} rw,
   owner @{tmp}/GMfifo@{int} rw,
-  owner @{run}/user/@{uid}/hyprpm/*/scripts/*.sh rix,
+
+        @{run}/ r,
+        @{run}/user/ r,
+  owner @{run}/user/@{uid}/ r,
+        @{run}/user/@{uid}/hyprpm/{,**} rw,
 
   profile git flags=(attach_disconnected) {
     include <abstractions/base>
     include <abstractions/app/git>
 
-    owner @{run}/user/@{uid}/hyprpm/{,**} rw,
+    owner @{run}/user/@{uid}/hyprpm/{,**} rwl,
 
     include if exists <local/hyprpm_git>
   }
@@ -58,34 +60,33 @@ profile hyprpm @{exec_path} {
     capability fowner,
     capability fsetid,
 
-    deny capability sys_ptrace,
-    deny capability ipc_lock,
-
-    @{sh_path}     rix,
-    @{bin}/echo    rix,
-    @{bin}/install rix,
-    @{bin}/mkdir   rix,
-    @{bin}/rm      rix,
-    @{bin}/cp      rix,
-    @{bin}/chmod   rix,
-    @{bin}/find    rix,
-    @{bin}/cpio    rix,
-    @{bin}/make    rix,
-    @{bin}/cmake   rix,
+    @{sh_path}                 rix,
+    @{bin}/chmod               rix,
+    @{bin}/cmake               rix,
+    @{bin}/cp                  rix,
+    @{bin}/cpio                rix,
+    @{bin}/echo                rix,
+    @{bin}/find                rix,
     @{bin}/hyprwayland-scanner rix,
-
-    /var/cache/hyprpm/{,**} rw,
-    @{run}/user/@{uid}/hyprpm/{,**} rw,
-
-    owner /usr/share/pkgconfig/hyprland.pc rw,
+    @{bin}/install             rix,
+    @{bin}/make                rix,
+    @{bin}/mkdir               rix,
+    @{bin}/rm                  rix,
 
     # Required by the build tools
-    /tmp/ rw, # owner?
     /usr/include/{,**} r,
-    /usr/share/cmake/Modules/{,**} r,
-    /usr/share/wayland-protocols/{,**} r,
-    /usr/share/hyprland-protocols/{,**} r,
-    /usr/share/wayland/{,**} r,
+
+          /usr/share/cmake/Modules/{,**} r,
+          /usr/share/hyprland-protocols/{,**} r,
+          /usr/share/wayland-protocols/{,**} r,
+          /usr/share/wayland/{,**} r,
+    owner /usr/share/pkgconfig/hyprland.pc rw,
+
+    /var/cache/hyprpm/{,**} rw,
+
+    /tmp/ rw, # owner?
+
+    @{run}/user/@{uid}/hyprpm/{,**} rw,
 
     include if exists <local/hyprpm_sudo>
   }
